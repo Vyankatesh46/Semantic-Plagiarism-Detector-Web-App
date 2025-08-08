@@ -1,0 +1,9 @@
+Distributed systems consist of multiple independent computers that work together to achieve a common goal. Such systems are designed to share resources, process large datasets, and provide reliability through redundancy.
+
+Key features of distributed systems include scalability, fault tolerance, and transparency. Scalability allows systems to handle increased loads by adding more nodes. Fault tolerance ensures that the failure of one component does not disrupt the entire system. Transparency hides the complexity of the underlying infrastructure from users.
+
+Examples of distributed systems include cloud computing platforms, peer-to-peer networks, and distributed databases. Consensus algorithms, such as Paxos and Raft, are critical for maintaining consistency across distributed nodes.
+
+Challenges in distributed system design include network latency, data consistency, and coordination among nodes. Developers must also address security concerns, as distributed architectures can expand the attack surface.
+
+Understanding distributed systems is essential for modern software engineers, as these architectures underpin many of today’s most popular and resilient applications.

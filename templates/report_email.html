@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email Your Report</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; }
+    .instructions { margin-bottom: 2em; }
+    button { padding: 0.5em 1em; margin: 0.5em 0; }
+  </style>
+</head>
+<body>
+  <h2>Email Your Report</h2>
+  <div class="instructions">
+    <ol>
+      <li><strong>Download your report:</strong> 
+        <a href="path/to/report.pdf" download>Download Report</a>
+      </li>
+      <li><strong>Click the button below to open your email client:</strong></li>
+      <li><strong>Attach the PDF report</strong> you just downloaded, then send the email!</li>
+    </ol>
+  </div>
+  <button onclick="sendEmail()">Open Email Client</button>
+
+  <script>
+    function sendEmail() {
+      const recipient = "your@email.com"; // or leave empty for user to fill
+      const subject = encodeURIComponent("My Plagiarism Report");
+      const body = encodeURIComponent(
+        "Hi,\n\nI am sending you my plagiarism report. Please find the PDF attached.\n\nThanks!"
+      );
+      // This will open the user's email client
+      window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Database normalization is a systematic approach to organizing data in a relational database to minimize redundancy and improve data integrity. The concept was introduced by Edgar F. Codd and involves dividing large tables into smaller, related tables and defining relationships between them. Normalization is achieved through a series of normal forms, each addressing specific types of anomalies.
+
+The first normal form (1NF) requires that each table column contains atomic, indivisible values. Second normal form (2NF) eliminates partial dependencies by ensuring that non-key attributes are fully functionally dependent on the primary key. Third normal form (3NF) further removes transitive dependencies, ensuring that all attributes are only dependent on the primary key.
+
+Higher normal forms, such as the Boyce-Codd Normal Form (BCNF) and Fourth Normal Form (4NF), address more complex scenarios, such as overlapping candidate keys and multi-valued dependencies. While normalization improves data consistency and reduces anomalies, excessive normalization can lead to complex queries and degraded performance.
+
+In practice, database designers often balance normalization with performance considerations, occasionally denormalizing tables for efficiency. Understanding normalization principles is crucial for designing robust, scalable, and maintainable databases in the field of computer science.

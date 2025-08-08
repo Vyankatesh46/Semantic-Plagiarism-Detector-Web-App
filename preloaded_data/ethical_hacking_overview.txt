@@ -1,0 +1,7 @@
+Ethical hacking, also known as penetration testing, involves authorized attempts to breach computer systems, networks, or applications to identify and fix security vulnerabilities. Ethical hackers use the same tools and techniques as malicious attackers but operate with permission and a focus on improving security.
+
+The typical ethical hacking process includes reconnaissance, scanning, gaining access, maintaining access, and covering tracks. Reconnaissance involves gathering information about targets, while scanning uses automated tools to discover open ports and services. Exploitation attempts to gain unauthorized access, and post-exploitation focuses on maintaining that access and extracting data.
+
+Ethical hackers document their findings and provide recommendations for remediation. Certifications such as Certified Ethical Hacker (CEH) and Offensive Security Certified Professional (OSCP) validate expertise in the field.
+
+Organizations engage ethical hackers to proactively identify weaknesses before they can be exploited by real attackers. By adopting a security-first mindset and regularly testing their defenses, companies can reduce risks and protect valuable assets from cyber threats.

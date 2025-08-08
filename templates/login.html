@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: #f7f5f2;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .form-container {
+            background: #fff;
+            max-width: 370px;
+            margin: 54px auto 0 auto;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(60,60,60,0.13);
+            padding: 34px 30px 30px 30px;
+        }
+        h2 {
+            text-align: center;
+            color: #3d3d3f;
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            color: #7d7d7d;
+            font-size: 1rem;
+            margin-bottom: 7px;
+            margin-top: 16px;
+        }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 11px;
+            font-size: 1.05rem;
+            border: 1.3px solid #e0dedb;
+            border-radius: 7px;
+            background: #faf8f7;
+            margin-bottom: 6px;
+            transition: border 0.18s;
+        }
+        input:focus {
+            border: 1.5px solid #faad5b;
+            outline: none;
+            background: #fffbe6;
+        }
+        .btn {
+            background: #faad5b;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 11px 0;
+            border-radius: 7px;
+            font-size: 1.18rem;
+            font-weight: bold;
+            margin-top: 18px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: background 0.23s;
+        }
+        .btn:hover {
+            background: #f1910e;
+        }
+        .alt-link {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 0.99rem;
+        }
+        .alt-link a {
+            color: #faad5b;
+            text-decoration: none;
+            transition: color 0.18s;
+        }
+        .alt-link a:hover {
+            color: #f1910e;
+        }
+        .msg {
+            text-align: center;
+            margin-bottom: 13px;
+            border-radius: 6px;
+            padding: 8px 0 8px 0;
+            font-size: 1rem;
+        }
+        .msg-success {
+            background: #eafbe3;
+            color: #257a3e;
+            border: 1px solid #b7e6b4;
+        }
+        .msg-danger {
+            background: #fff1f0;
+            color: #b71c1c;
+            border: 1px solid #fbcfcf;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Welcome Back</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="msg msg-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="POST" action="{{ url_for('login') }}">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required>
+
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required>
+
+            <button type="submit" class="btn">Login</button>
+        </form>
+        <div class="alt-link">
+            Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+        </div>
+    </div>
+</body>
+</html>

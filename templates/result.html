@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Plagiarism Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            background: #f2f5f8;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 680px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(60,60,60,0.10), 0 1.5px 4px 0 rgba(60,60,60,0.05);
+            padding: 40px 30px 30px 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3546;
+            margin-top: 0;
+        }
+        .gauge-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        #gaugeMeter {
+            width: 290px !important;
+            height: 270px !important;
+            max-width: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+        .gauge-label {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #444;
+            margin-top: -36px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .score-main {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #007BFF;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            color: #364357;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 12px;
+        }
+        .top-matches-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .match-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 15px 18px;
+            box-shadow: 0 1px 4px 0 rgba(60,60,60,0.04);
+            display: flex;
+            flex-direction: column;
+        }
+        .match-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .match-filename {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #2d3546;
+            flex: 1;
+        }
+        .badge {
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 4px 13px;
+            border-radius: 18px;
+            color: #fff;
+            display: inline-block;
+        }
+        .badge-high { background: #e53935; }
+        .badge-med { background: #fbc02d; color: #222;}
+        .badge-low { background: #43a047; }
+        .match-key-phrases {
+            margin-top: 4px;
+            font-size: 0.96rem;
+            color: #5b6b86;
+            padding-left: 2px;
+        }
+        .btn {
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-size: 1rem;
+            margin: 12px 7px 0 0;
+            cursor: pointer;
+            transition: background 0.24s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .btn:hover {
+            background: #2057d4;
+        }
+        .chart-section {
+            margin-top: 20px;
+        }
+        #scoreChart {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 4px;
+        }
+        #detailsTable {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.98rem;
+        }
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        th {
+            background: #f2f5f8;
+            color: #444;
+        }
+        @media (max-width: 700px) {
+            .container { padding: 18px 4vw; }
+            .gauge-section { margin-bottom: 12px; }
+            .score-main { font-size: 2rem; }
+            .section-title { font-size: 1.04rem; }
+        }
+        .pdf{
+            display: flex;
+            justify-content: end;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="pdf">
+    <button class="btn" id="downloadPdfBtn" style="margin-top:20px;">Download Report as PDF</button>
+    <!-- <button class="btn" id="sendPdfBtn" style="margin-top:20px;">Send Report to Email</button> -->
+    </div>
+
+
+    <div id="emailModal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.3); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: #fff; border-radius: 10px; padding: 30px 22px; box-shadow: 0 2px 16px rgba(40,40,40,0.18); min-width: 280px; max-width: 80vw; margin: auto;">
+        <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 12px;">Enter your email address</div>
+        <input type="email" id="userEmail" placeholder="your@email.com" style="width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 6px; margin-bottom: 18px;" required>
+        <div style="text-align: right;">
+            <button class="btn" id="confirmSendBtn">Send</button>
+            <button class="btn" id="cancelSendBtn" style="background: #888;">Cancel</button>
+        </div>
+        <div id="emailStatus" style="margin-top: 12px; color: #e53935; font-size: 1rem;"></div>
+    </div>
+</div>
+
+
+    <h1>Plagiarism Report</h1> 
+
+   <div class="gauge-section">
+    <canvas id="gaugeMeter" width="140" height="80"></canvas>
+    <div class="gauge-label">Overall Plagiarism Score</div>
+    <div class="score-main">{{ plagiarism_score }}%</div>
+</div>
+    <!-- Top 3 Matches -->
+    <div>
+        <div class="section-title">Top 3 Matched Documents</div>
+        <ul class="top-matches-list">
+        {% for match in top_matches %}
+            <li class="match-item">
+                <div class="match-header">
+                    <span class="match-filename">{{ match.filename }}</span>
+                    <span class="badge {% if match.similarity >= 60 %}badge-high{% elif match.similarity >= 30 %}badge-med{% else %}badge-low{% endif %}">
+                        {{ match.similarity }}%
+                    </span>
+                </div>
+                {% if match.key_phrases %}
+                <div class="match-key-phrases"><em>Key Phrases:</em> {{ match.key_phrases|join(', ') }}</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="chart-section">
+        <button class="btn" onclick="toggleChart()">Show/Hide Visual Comparison</button>
+        <div id="chartWrapper" style="display:none;">
+            <canvas id="scoreChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div>
+        <button class="btn" onclick="toggleTable()">Show/Hide Detailed Similarity Scores</button>
+        <div id="detailsTable" style="display: none;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Cosine Similarity (%)</th>
+                    <th>Semantic Similarity (%)</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for detail in similarity_details %}
+                <tr>
+                    <td>{{ detail.filename }}</td>
+                    <td>{{ detail.cosine_similarity }}</td>
+                    <td>{{ detail.semantic_similarity }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Gauge meter (doughnut) - always rendered once
+    document.addEventListener("DOMContentLoaded", function() {
+        const gaugeValue = {{ plagiarism_score }};
+        const gaugeColors = [
+            gaugeValue >= 60 ? '#e53935' : gaugeValue >= 30 ? '#fbc02d' : '#43a047',
+            '#eaeaea'
+        ];
+        new Chart(document.getElementById('gaugeMeter'), {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [gaugeValue, 100 - gaugeValue],
+                    backgroundColor: gaugeColors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                rotation: -90,
+                circumference: 180,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                }
+            }
+        });
+    });
+
+    // Bar chart toggle and render once
+    let barChartDrawn = false;
+    function toggleChart() {
+        const chartDiv = document.getElementById('chartWrapper');
+        if (chartDiv.style.display === "none" || chartDiv.style.display === "") {
+            chartDiv.style.display = "block";
+            if (!barChartDrawn) {
+                drawBarChart();
+                barChartDrawn = true;
+            }
+        } else {
+            chartDiv.style.display = "none";
+        }
+    }
+
+    function drawBarChart() {
+        const labels = {{ similarity_details | map(attribute='filename') | list | tojson }};
+        const cosineData = {{ similarity_details | map(attribute='cosine_similarity') | list | tojson }};
+        const semanticData = {{ similarity_details | map(attribute='semantic_similarity') | list | tojson }};
+        function getBarColors(data) {
+            return data.map(val => {
+                if (val >= 60) return 'rgba(229, 57, 53, 0.92)';
+                if (val >= 30) return 'rgba(251, 192, 45, 0.92)';
+                return 'rgba(67, 160, 71, 0.92)';
+            });
+        }
+        new Chart(document.getElementById('scoreChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Cosine Similarity (%)',
+                        data: cosineData,
+                        backgroundColor: getBarColors(cosineData),
+                        borderColor: getBarColors(cosineData),
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Semantic Similarity (%)',
+                        data: semanticData,
+                        backgroundColor: getBarColors(semanticData),
+                        borderColor: getBarColors(semanticData),
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    // Table toggle
+    function toggleTable() {
+        const tableDiv = document.getElementById('detailsTable');
+        tableDiv.style.display = (tableDiv.style.display === "none" || tableDiv.style.display === "") ? "block" : "none";
+    }
+</script>
+
+<script>
+document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+    // Hide the buttons while capturing (avoid capturing toggle/download buttons)
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => btn.style.visibility = 'hidden');
+
+    html2canvas(document.querySelector('.container')).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new window.jspdf.jsPDF({
+            orientation: 'portrait',
+            unit: 'px',
+            format: [canvas.width, canvas.height]
+        });
+
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('plagiarism_report.pdf');
+
+        // Re-show buttons after PDF generation
+        buttons.forEach(btn => btn.style.visibility = 'visible');
+    });
+});
+</script>
+
+<!-- <script>
+document.getElementById('sendPdfBtn').addEventListener('click', function() {
+    document.getElementById('emailModal').style.display = 'flex';
+    document.getElementById('userEmail').value = '';
+    document.getElementById('emailStatus').innerText = '';
+});
+
+document.getElementById('cancelSendBtn').addEventListener('click', function() {
+    document.getElementById('emailModal').style.display = 'none';
+});
+
+document.getElementById('confirmSendBtn').addEventListener('click', function() {
+    const userEmail = document.getElementById('userEmail').value.trim();
+    const emailStatus = document.getElementById('emailStatus');
+    if (!userEmail || !userEmail.includes('@')) {
+        emailStatus.innerText = "Please enter a valid email.";
+        return;
+    }
+    emailStatus.innerText = "Preparing your report...";
+
+    // Hide buttons while capturing to avoid including them in screenshot
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => btn.style.visibility = 'hidden');
+    
+    html2canvas(document.querySelector('.container')).then(canvas => {
+        // Convert canvas to base64 image
+        const imgData = canvas.toDataURL('image/png');
+        // Send base64 image and email to the backend
+        fetch('/send_report_email', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                email: userEmail,
+                imageData: imgData
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                emailStatus.style.color = "#43a047";
+                emailStatus.innerText = "Report sent! Check your email.";
+                setTimeout(() => {
+                    document.getElementById('emailModal').style.display = 'none';
+                }, 1700);
+            } else {
+                emailStatus.style.color = "#e53935";
+                emailStatus.innerText = "Failed to send email. Please try again.";
+            }
+        })
+        .catch(err => {
+            emailStatus.style.color = "#e53935";
+            emailStatus.innerText = "Error sending email. Please try again.";
+        })
+        .finally(() => {
+            buttons.forEach(btn => btn.style.visibility = 'visible');
+        });
+    });
+});
+</script> -->
+</body>
+</html>

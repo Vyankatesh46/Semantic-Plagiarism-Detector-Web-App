@@ -1,0 +1,7 @@
+Computer networking relies on a variety of protocols and layered architectures to enable reliable communication between devices. The most widely used model is the OSI (Open Systems Interconnection) model, which divides the networking process into seven layers: physical, data link, network, transport, session, presentation, and application.
+
+Each layer in the OSI model serves a specific function. The physical layer handles the transmission of raw bits, while the data link layer provides error detection and correction. The network layer is responsible for routing packets across different networks, with the Internet Protocol (IP) being a key component. The transport layer ensures reliable data transfer through protocols such as TCP and UDP.
+
+Above the transport layer, the session, presentation, and application layers manage sessions, data representation, and end-user applications, respectively. Protocols like HTTP, FTP, and SMTP operate at the application layer, facilitating web browsing, file transfers, and email communication.
+
+The TCP/IP model, a simplified version of the OSI model, is widely used in real-world networks, particularly the internet. Understanding networking protocols and layers is essential for designing, troubleshooting, and securing modern communication systems.

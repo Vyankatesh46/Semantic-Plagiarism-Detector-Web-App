@@ -1,0 +1,9 @@
+Agile methodology is a flexible and iterative approach to software development, emphasizing collaboration, customer feedback, and rapid delivery of functional software. Originating from the Agile Manifesto, this methodology values individuals and interactions, working software, customer collaboration, and responsiveness to change.
+
+Scrum and Kanban are popular frameworks within Agile. Scrum organizes work into time-boxed sprints, with defined roles such as Product Owner, Scrum Master, and Development Team. Kanban, on the other hand, visualizes workflow and limits work-in-progress to optimize efficiency.
+
+Agile teams conduct regular meetings, including daily stand-ups and sprint reviews, to foster communication and continuous improvement. User stories and backlogs help prioritize features based on business value and user needs.
+
+The Agile approach enables teams to adapt to changing requirements and deliver incremental value. However, successful Agile adoption requires cultural change, strong leadership, and commitment to transparency.
+
+By focusing on customer satisfaction and iterative progress, Agile methodology has transformed software development, making it more responsive and adaptable in a fast-changing technological landscape.

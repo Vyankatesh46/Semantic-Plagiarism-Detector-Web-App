@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f8;
+            color: #333;
+        }
+        .navbar {
+            display: flex;
+            align-items: center;
+            background: #faad5b;
+            padding: 14px 24px;
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            margin-bottom: 28px;
+        }
+        .hamburger {
+            font-size: 2rem; cursor: pointer; color: #fff;
+            background: none; border: none; margin-right: 12px;
+        }
+        .navbar-title {
+            font-size: 1.3rem; font-weight: bold; color: #fff;
+        }
+        .menu {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 56px;
+            left: 14px;
+            background: #fff;
+            box-shadow: 0 2px 12px #0001;
+            padding: 14px 0;
+            border-radius: 8px;
+            min-width: 150px;
+            z-index: 100;
+        }
+        .menu a {
+            color: #3d3d3f;
+            text-decoration: none;
+            padding: 10px 24px;
+            transition: background 0.16s;
+            font-weight: 500;
+        }
+        .menu a:hover { background: #faad5b22; }
+        h1 {
+            text-align: center;
+            color: #007BFF;
+        }
+        .stats {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .stats div {
+            display: inline-block;
+            margin: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        table {
+            width: 90%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .nav-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .nav-buttons a {
+            margin: 0 10px;
+            text-decoration: none;
+            background-color: #007BFF;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+        .nav-buttons a:hover {
+            background-color: #0056b3;
+        }
+        .msg {
+            text-align: center;
+            margin-bottom: 13px;
+            border-radius: 6px;
+            padding: 8px 0;
+            font-size: 1rem;
+        }
+        .msg-success {
+            background: #eafbe3;
+            color: #257a3e;
+            border: 1px solid #b7e6b4;
+        }
+        .msg-danger {
+            background: #fff1f0;
+            color: #b71c1c;
+            border: 1px solid #fbcfcf;
+        }
+        @media (max-width: 700px) {
+            table { width: 100%; }
+            .stats div { display: block; margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <button class="hamburger" onclick="toggleMenu()">&#9776;</button>
+        <span class="navbar-title">Dashboard</span>
+        <div class="menu" id="menu">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="msg msg-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <h1>Welcome, {{ user.username }}!</h1>
+    <div class="stats">
+        <div>Total Uploads: {{ total_uploads }}</div>
+        <div>Average Similarity: {{ avg_similarity }}%</div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Filename</th>
+                <th>Method</th>
+                <th>Similarity Score (%)</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in history %}
+                <tr>
+                    <td>{{ entry.filename }}</td>
+                    <td>{{ entry.comparison_method }}</td>
+                    <td>{{ entry.similarity_score }}</td>
+                    <td>{{ entry.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4">No history found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="nav-buttons">
+        <a href="{{ url_for('upload') }}">Upload New File</a>
+    </div>
+    <script>
+        function toggleMenu() {
+            var menu = document.getElementById("menu");
+            menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+        }
+        document.addEventListener('click', function(event) {
+            var menu = document.getElementById("menu");
+            var hamburger = document.querySelector('.hamburger');
+            if (!menu.contains(event.target) && !hamburger.contains(event.target)) {
+                menu.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
